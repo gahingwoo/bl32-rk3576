@@ -10,7 +10,7 @@ export CROSS_COMPILE=aarch64-linux-gnu-
 J=-j$(nproc)
 
 OPTEE_REPO=https://github.com/gahingwoo/optee_os.git
-OPTEE_REF=${OPTEE_REF:-3a855855bace02a46bd3de0ce93a8e8b0288ea9e}	# PR 7841 head
+OPTEE_REF=${OPTEE_REF:-b84dd169d87d1cde102c7330a8666bea12297ba0}	# rk3576-otp-huk-next, PR 7841 rework
 OTP_FIX_REF=8d5e296cbd5deec259d7f789f43c662dd2d19953	# PR 8253, OTP timeouts
 HUK_INDEX=${HUK_INDEX:-0xc0}
 CLIENT_REF=32ae379dffc0a1477c5e91b3769fd670a1c252ce

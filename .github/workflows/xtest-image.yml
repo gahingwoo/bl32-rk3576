@@ -7,7 +7,7 @@ on:
     inputs:
       optee_ref:
         description: optee_os commit from gahingwoo/optee_os
-        default: 3a855855bace02a46bd3de0ce93a8e8b0288ea9e
+        default: b84dd169d87d1cde102c7330a8666bea12297ba0
       huk_index:
         description: OTP_S word index the HUK is read from
         default: "0xc0"
