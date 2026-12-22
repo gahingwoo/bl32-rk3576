@@ -1,0 +1,27 @@
+#!/bin/busybox sh
+/bin/busybox mount -t proc none /proc
+/bin/busybox mount -t sysfs none /sys
+/bin/busybox mount -t devtmpfs none /dev 2>/dev/null || /bin/busybox mdev -s
+export PATH=/bin:/sbin
+
+echo "=== OP-TEE xtest, RK3576 ==="
+cat /build-info.txt
+
+TRIES=0
+while [ ! -c /dev/tee0 ] && [ $TRIES -lt 10 ]; do
+	echo "waiting for /dev/tee0 ($TRIES)"
+	sleep 1
+	TRIES=$((TRIES+1))
+done
+if [ ! -c /dev/tee0 ]; then
+	echo "ERROR: /dev/tee0 not found, is OP-TEE in the boot chain?"
+	exec sh
+fi
+
+ip link set lo up
+tee-supplicant -d /dev/teepriv0 &
+sleep 1
+
+xtest
+echo "=== xtest exit code: $? ==="
+exec sh

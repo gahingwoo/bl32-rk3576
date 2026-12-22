@@ -1,0 +1,48 @@
+name: xtest image
+
+on:
+  push:
+    branches: [ci/xtest-image]
+  workflow_dispatch:
+    inputs:
+      optee_ref:
+        description: optee_os commit from gahingwoo/optee_os
+        default: 3a855855bace02a46bd3de0ce93a8e8b0288ea9e
+      huk_index:
+        description: OTP_S word index the HUK is read from
+        default: "0xc0"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env:
+      OPTEE_REF: ${{ inputs.optee_ref }}
+      HUK_INDEX: ${{ inputs.huk_index }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq build-essential bc bison flex swig \
+            libssl-dev libgnutls28-dev uuid-dev libelf-dev pkg-config \
+            device-tree-compiler u-boot-tools busybox-static cpio dosfstools \
+            mtools fdisk xz-utils python3-dev python3-setuptools \
+            python3-pyelftools python3-cryptography
+      - name: OP-TEE
+        run: ci/build.sh optee
+      - name: TF-A and U-Boot
+        run: ci/build.sh firmware
+      - name: xtest and initramfs
+        run: ci/build.sh xtest
+      - name: Kernel
+        run: ci/build.sh kernel
+      - name: SD image
+        run: ci/build.sh image
+      - uses: actions/upload-artifact@v4
+        with:
+          name: optee-xtest-rock4d
+          path: build/upload
